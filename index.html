@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pirate Island Clues</title>
+<meta name="claude:search" content="A pupil page for a classroom pirate escape game. Teams type the secret letter from each of seven tasks; a correct letter reveals where the next worksheet is hidden in the classroom, and the next task unlocks. Looks like a chain of treasure-map stops on a deep sea background. Also known as a clue checker or escape room letter lock.">
+<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful, big and readable for 9-10 year olds on a tablet
+   IDEA: a treasure-map trail: seven stops, each a locked clue scroll
+   PICTURE: the trail of seven parchment scrolls itself, joined by a dotted route
+   COLOUR and TYPE: deep sea navy field, parchment cards, gold accent; Pirata One + Nunito
+   LAYOUT: title, progress of seven letter boxes, then the trail in one column */
+:root{color-scheme:light dark;--sea:light-dark(#0f3b57,#08202f);--sea2:light-dark(#155a7e,#0d3346);--paper:light-dark(#f7ecd2,#2a2218);--ink:light-dark(#2a1c0c,#f6ead0);--gold:#f2b632;--bad:#c4402f;--good:#2f8f5b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 0%,var(--sea2),var(--sea) 70%);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Pirata One",Georgia,serif;font-weight:400;margin:0;line-height:1.05}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{text-align:center;padding:26px 16px 10px;color:#f7ecd2}
+.top h1{font-size:clamp(38px,7vw,58px);color:var(--gold);text-shadow:0 3px 0 rgba(0,0,0,.35)}
+.top p{margin:6px auto 0;max-width:560px}
+.word{display:flex;justify-content:center;gap:8px;margin:16px 0 4px;flex-wrap:wrap}
+.word span{width:46px;height:56px;border-radius:10px;border:3px solid var(--gold);display:grid;place-items:center;font:800 28px/1 Nunito,sans-serif;color:var(--gold);background:rgba(0,0,0,.2);text-transform:uppercase}
+.word span.on{background:var(--gold);color:#2a1c0c}
+</style>
+<header class="top">
+  <h1>Escape from Pirate Island</h1>
+  <p>Solve each task, then type its secret letter here to find where the next task is hidden.</p>
+  <div class="word" id="word" aria-label="Letters found so far"></div>
+</header>
+
+<style>
+.trail{max-width:620px;margin:0 auto;padding:10px 16px 30px;position:relative}
+.trail::before{content:"";position:absolute;left:44px;top:20px;bottom:40px;border-left:4px dashed rgba(242,182,50,.55)}
+.stop{position:relative;margin:0 0 16px 0;padding-left:64px}
+.pin{position:absolute;left:18px;top:16px;width:56px;height:56px;border-radius:50%;display:grid;place-items:center;font:800 22px Nunito,sans-serif;background:#5e3613;color:var(--gold);border:3px solid var(--gold);box-shadow:0 3px 0 rgba(0,0,0,.35)}
+.stop.done .pin{background:var(--good);color:#fff;border-color:#bff0d2}
+.stop.locked .pin{background:#2b3b47;color:#8aa0ad;border-color:#56707f}
+.card{background:var(--paper);border-radius:14px;padding:14px 16px 14px 30px;box-shadow:0 8px 22px rgba(0,0,0,.3)}
+.stop.locked .card{opacity:.55}
+.card h2{font-size:26px}
+.row{display:flex;align-items:center;gap:10px;flex-wrap:wrap;margin-top:8px}
+.row input{width:64px;height:64px;font:800 34px/1 Nunito,sans-serif;text-align:center;text-transform:uppercase;border-radius:12px;border:3px solid #b89a63;background:light-dark(#fffaf0,#1b150e);color:var(--ink)}
+input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+button{font:inherit;font-weight:800;min-height:48px;padding:10px 20px;border-radius:10px;border:0;cursor:pointer;background:var(--gold);color:#2a1c0c;box-shadow:0 3px 0 #a9771a}
+button:disabled,input:disabled{cursor:not-allowed}
+.fb{font-weight:800;margin:0}
+.fb.bad{color:var(--bad)}
+.clue{display:none;margin-top:10px;padding:12px 14px;border-radius:10px;background:light-dark(#fff3c4,#3a2d12);font-size:20px;font-weight:800}
+.stop.done .clue{display:block;animation:pop .45s}
+@keyframes pop{0%{transform:scale(.9);opacity:0}100%{transform:scale(1);opacity:1}}
+.card.shake{animation:shake .45s}
+@keyframes shake{0%,100%{transform:translateX(0)}25%{transform:translateX(-8px)}75%{transform:translateX(8px)}}
+.reset{display:block;margin:8px auto 40px;background:transparent;color:#f7ecd2;border:2px solid rgba(247,236,210,.5);box-shadow:none;font-size:15px}
+</style>
+<main class="trail" id="trail"></main>
+<button type="button" class="reset" id="reset">Start again (new team)</button>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const NAMES=["The Captain’s Code-Word","The Secret Message","Parrot Talk","Treasure Hunt Word Search","The Treasure Chest Lock","The Pirate Flag","The Shipwreck Crossword"];
+const K=[1645900915,1645900677,1645900706,1645901011,1645901033,1645900813,1645900836];
+const M=["VGhlIG5leHQgdGFzayBpcyBpbiB0aGUgYm90dGxlLg==","RmluZCB0aGUgcGFycm90IGZvciB0aGUgbmV4dCB0YXNrLg==","WW91IG5lZWQgYSBzYW5keSBwbGFjZSB0byBkaWcgZm9yIHRoZSBuZXh0IHRhc2su","RmluZCB0aGUgbG9ja2VkIHRyZWFzdXJlIGNoZXN0IGZvciB5b3VyIG5leHQgdGFzay4=","VGFzayA2IGlzIGJlaGluZCB0aGUgZmxhZy4=","VGhlIHNoaXB3cmVjayBob2xkcyB0aGUgZmluYWwgY2x1ZS4=","WW91IGhhdmUgZm91bmQgYWxsIHNldmVuIGxldHRlcnMhIFdyaXRlIHRoZSBwYXNzd29yZCBvbiB5b3VyIFRyZWFzdXJlIENoZXN0IHNoZWV0LCB0aGVuIHRha2UgaXQgdG8geW91ciB0ZWFjaGVyIHRvIHVubG9jayB0aGUgY2hlc3Qu"];
+const hash=s=>{let x=5381;for(const c of s)x=((x*33)^c.charCodeAt(0))>>>0;return x};
+const wrong=["Non recte! Check your task again.","Not quite, pirates! Try again.","That letter doesn’t open this lock."];
+let found=Array(7).fill(null), tries=Array(7).fill(0);
+
+function render(){
+  const next=found.indexOf(null);
+  $('word').innerHTML=found.map(l=>`<span class="${l?'on':''}">${l||''}</span>`).join('');
+  $('trail').innerHTML=NAMES.map((n,i)=>{
+    const st=found[i]?'done':(i===next?'open':'locked');
+    return `<section class="stop ${st}" id="s${i}">
+      <div class="pin" aria-hidden="true">${found[i]?'✓':i+1}</div>
+      <div class="card">
+        <h2>Task ${i+1}: ${n}</h2>
+        <form class="row" data-i="${i}">
+          <label for="in${i}">Secret letter:</label>
+          <input id="in${i}" maxlength="1" autocomplete="off" autocapitalize="characters" spellcheck="false" ${st!=='open'?'disabled':''} value="${found[i]||''}">
+          ${st==='open'?'<button type="submit">Check</button>':''}
+          <p class="fb" id="fb${i}" aria-live="polite">${st==='locked'?'🔒 Solve the earlier tasks first':''}</p>
+        </form>
+        <div class="clue">🗺️ ${found[i]?atob(M[i]):''}</div>
+      </div>
+    </section>`;}).join('');
+  $('trail').querySelectorAll('form').forEach(f=>f.addEventListener('submit',check));
+  const inp=next>=0?$('in'+next):null;
+  if(inp)inp.addEventListener('input',()=>{inp.value=inp.value.replace(/[^a-z]/gi,'').toUpperCase();});
+}
+function check(e){
+  e.preventDefault();
+  const i=+e.currentTarget.dataset.i, v=$('in'+i).value.trim().toUpperCase();
+  if(!v){$('in'+i).focus();return;}
+  tries[i]++;
+  if(hash('isla'+(i+1)+v)===K[i]){
+    found[i]=v; render();
+    const s=$('s'+i); s.scrollIntoView({behavior:'smooth',block:'center'});
+    const n=found.indexOf(null); if(n>=0)setTimeout(()=>$('in'+n).focus({preventScroll:true}),600);
+  } else {
+    const fb=$('fb'+i); fb.className='fb bad'; fb.textContent=wrong[(tries[i]-1)%wrong.length];
+    const card=$('s'+i).querySelector('.card'); card.classList.remove('shake'); void card.offsetWidth; card.classList.add('shake');
+    $('in'+i).select();
+  }
+}
+const reset=$('reset');
+reset.addEventListener('click',()=>{
+  if(!reset.dataset.sure){reset.dataset.sure='1';reset.textContent='Tap again to start again';setTimeout(()=>{delete reset.dataset.sure;reset.textContent='Start again (new team)'},3000);return;}
+  delete reset.dataset.sure; reset.textContent='Start again (new team)';
+  found=Array(7).fill(null); tries=Array(7).fill(0); render(); scrollTo({top:0,behavior:'smooth'});
+});
+render();
+}
+</script>
+</body>
+</html>
