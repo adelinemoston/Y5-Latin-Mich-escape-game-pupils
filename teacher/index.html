@@ -1,0 +1,180 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pirate Treasure Chest</title>
+<meta name="claude:search" content="A classroom escape-game finale: a large locked pirate treasure chest that teams unlock by typing a secret Latin password. A correct word opens the chest in a burst of gold coins; a wrong one rattles the lock. Includes a list of teams that have escaped, in order. Also known as an escape room answer checker or password lock.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Pirata+One&family=Nunito:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: playful classroom treasure-hunt finale, big and readable from the back of a room
+   IDEA: a sea chart with a padlocked treasure chest at its centre
+   PICTURE: large SVG chest that rattles when wrong and bursts open with coins when right
+   COLOUR and TYPE: deep sea navy field, parchment card, gold accent; Pirata One titles + Nunito
+   LAYOUT: title, chest, password input in one centred column; escaped-teams log below */
+:root{color-scheme:light dark;--sea:light-dark(#0f3b57,#08202f);--sea2:light-dark(#155a7e,#0d3346);--paper:light-dark(#f7ecd2,#2a2218);--ink:light-dark(#2a1c0c,#f6ead0);--gold:#f2b632;--wood:#7a4a1c;--bad:#c4402f;--good:#2f8f5b}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;min-height:100vh;background:radial-gradient(ellipse at 50% 30%,var(--sea2),var(--sea) 70%);color:var(--ink);font:17px/1.5 Nunito,system-ui,sans-serif;overflow-x:clip}
+h1,h2{font-family:"Pirata One",Georgia,serif;font-weight:400;margin:0;line-height:1.05}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+.top{text-align:center;padding:28px 16px 4px;color:#f7ecd2}
+.top h1{font-size:clamp(40px,7vw,64px);color:var(--gold);text-shadow:0 3px 0 rgba(0,0,0,.35)}
+.top p{margin:4px 0 0;opacity:.9}
+.stage{max-width:760px;margin:0 auto;padding:0 16px 24px;text-align:center}
+.fig{position:relative;height:clamp(240px,42vw,340px);margin:6px auto 0}
+.fig svg{width:100%;height:100%;overflow:visible}
+#chest.shake{animation:shake .5s}
+@keyframes shake{0%,100%{transform:translateX(0)}20%{transform:translateX(-14px) rotate(-2deg)}40%{transform:translateX(12px) rotate(2deg)}60%{transform:translateX(-8px)}80%{transform:translateX(6px)}}
+#lid{transform-origin:150px 128px;transition:transform .9s cubic-bezier(.3,1.5,.5,1)}
+.open #lid{transform:rotate(-38deg) translate(-10px,-30px)}
+#glow{opacity:0;transition:opacity .8s .3s}.open #glow{opacity:1}
+#lock{transition:opacity .4s,transform .6s}.open #lock{opacity:0;transform:translateY(40px)}
+.coin{position:absolute;width:22px;height:22px;border-radius:50%;background:radial-gradient(circle at 35% 35%,#ffe58a,#f2b632 55%,#b9801a);box-shadow:inset 0 0 0 2px #c98d18;pointer-events:none}
+</style>
+<header class="top">
+  <h1>Captain Nauta’s Treasure</h1>
+  <p>Type your team’s secret Latin password to open the chest</p>
+</header>
+<main class="stage">
+  <div class="fig" id="fig">
+    <svg viewBox="0 0 300 260" id="chest" role="img" aria-label="A locked treasure chest">
+      <defs>
+        <linearGradient id="wd" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#9a6127"/><stop offset="1" stop-color="#5e3613"/></linearGradient>
+        <radialGradient id="gl" cx=".5" cy=".6" r=".6"><stop offset="0" stop-color="#fff3b0"/><stop offset=".5" stop-color="#f2b632" stop-opacity=".8"/><stop offset="1" stop-color="#f2b632" stop-opacity="0"/></radialGradient>
+      </defs>
+      <ellipse cx="150" cy="246" rx="120" ry="12" fill="#000" opacity=".25"/>
+      <ellipse id="glow" cx="150" cy="118" rx="140" ry="90" fill="url(#gl)"/>
+      <g id="gold"><ellipse cx="150" cy="132" rx="104" ry="16" fill="#f2b632"/><circle cx="110" cy="126" r="9" fill="#ffd45e"/><circle cx="160" cy="124" r="9" fill="#ffe58a"/><circle cx="190" cy="129" r="8" fill="#ffd45e"/></g>
+      <rect x="40" y="128" width="220" height="112" rx="8" fill="url(#wd)" stroke="#3b2109" stroke-width="3"/>
+      <rect x="40" y="150" width="220" height="10" fill="#c98d18"/><rect x="40" y="212" width="220" height="10" fill="#c98d18"/>
+      <rect x="66" y="128" width="14" height="112" fill="#c98d18"/><rect x="220" y="128" width="14" height="112" fill="#c98d18"/>
+      <g id="lid">
+        <path d="M40 128 V96 Q150 34 260 96 V128 Z" fill="url(#wd)" stroke="#3b2109" stroke-width="3"/>
+        <path d="M66 128 V80 Q73 74 80 72 V128 Z M220 128 V72 Q227 74 234 80 V128Z" fill="#c98d18"/>
+        <path d="M40 112 Q150 56 260 112" stroke="#c98d18" stroke-width="9" fill="none"/>
+      </g>
+      <g id="lock">
+        <path d="M136 130 v-14 a14 14 0 0 1 28 0 v14" fill="none" stroke="#9aa3ad" stroke-width="7"/>
+        <rect x="126" y="128" width="48" height="42" rx="6" fill="#f2b632" stroke="#8a5d10" stroke-width="3"/>
+        <circle cx="150" cy="144" r="5" fill="#3b2109"/><rect x="148" y="146" width="4" height="12" fill="#3b2109"/>
+      </g>
+    </svg>
+  </div>
+</main>
+
+<style>
+.card{max-width:560px;margin:0 auto;background:var(--paper);border-radius:16px;padding:20px;box-shadow:0 10px 30px rgba(0,0,0,.35);text-align:left}
+label{font-weight:800;display:block;margin:0 0 6px}
+.row{display:flex;gap:10px;flex-wrap:wrap}
+input{font:inherit;font-size:20px;padding:12px 14px;border-radius:10px;border:2px solid #b89a63;background:light-dark(#fffaf0,#1b150e);color:var(--ink);flex:1 1 200px;min-height:48px}
+input:focus-visible,button:focus-visible{outline:3px solid var(--gold);outline-offset:2px}
+#pw{font-size:26px;letter-spacing:.12em;text-transform:lowercase}
+button{font:inherit;font-weight:800;min-height:48px;padding:10px 22px;border-radius:10px;border:0;cursor:pointer;background:var(--gold);color:#2a1c0c;box-shadow:0 3px 0 #a9771a}
+.msg{margin:14px 0 0;font-weight:800;font-size:20px;min-height:1.5em}
+.msg.bad{color:var(--bad)}.msg.good{color:var(--good)}
+.reveal{display:none;margin-top:12px;padding:14px;border-radius:12px;background:light-dark(#fff3c4,#3a2d12);text-align:center}
+.reveal.show{display:block}
+.reveal h2{font-size:clamp(36px,7vw,54px);color:#b9801a}
+.space{margin-top:12px}
+</style>
+<section class="stage" style="padding-top:0">
+  <form class="card" id="form" autocomplete="off">
+    <label for="team">Team name (optional)</label>
+    <input id="team" maxlength="40" placeholder="e.g. The Sea Dogs">
+    <label for="pw" class="space">Secret password</label>
+    <div class="row">
+      <input id="pw" maxlength="20" spellcheck="false" autocapitalize="off" placeholder="type the Latin word">
+      <button type="submit">Unlock</button>
+    </div>
+    <p class="msg" id="msg" aria-live="polite"></p>
+    <div class="reveal" id="reveal">
+      <h2 id="rvT"></h2>
+      <p id="rvP"></p>
+      <button type="button" id="next">Next team ↻</button>
+    </div>
+  </form>
+</section>
+
+<style>
+.log{max-width:560px;margin:0 auto 40px;padding:0 16px;color:#f7ecd2}
+.log h2{font-size:30px;color:var(--gold);margin-bottom:6px}
+.log ol{margin:0;padding-left:1.6em}.log li{padding:4px 0;border-bottom:1px solid rgba(247,236,210,.18)}
+.log .t{opacity:.75;font-size:15px;white-space:nowrap}
+.log .empty{opacity:.75;font-style:italic}
+.log button{margin-top:10px;background:transparent;color:#f7ecd2;border:2px solid rgba(247,236,210,.5);box-shadow:none;font-size:15px;min-height:44px}
+</style>
+<section class="log">
+  <h2>Escaped teams</h2>
+  <ol id="list"></ol>
+  <p class="empty" id="empty">No team has escaped yet…</p>
+  <button type="button" id="clear">Clear list for a new class</button>
+</section>
+
+<script>
+{
+const $=id=>document.getElementById(id);
+const H=[2381791968,1289723533];
+const RV=["cGVjdW5pYSE=","PGI+cGVjdW5pYTwvYj4gbWVhbnMgPGI+bW9uZXk8L2I+LiBZb3UgZm91bmQgdGhlIHBpcmF0ZXPigJkgdHJlYXN1cmUgYW5kIGVzY2FwZWQgZnJvbSB0aGUgaXNsYW5kIQ=="];
+const dec=s=>new TextDecoder().decode(Uint8Array.from(atob(s),c=>c.charCodeAt(0)));
+const hash=s=>{let x=5381;for(const c of s)x=((x*33)^c.charCodeAt(0))>>>0;return x};
+const norm=s=>s.toLowerCase().normalize('NFD').replace(/[^a-z]/g,'');
+let teams=[];
+try{teams=JSON.parse(localStorage.getItem('pirateEscapeTeams')||'[]')}catch(e){teams=[]}
+const save=()=>{try{localStorage.setItem('pirateEscapeTeams',JSON.stringify(teams))}catch(e){}};
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+function render(){
+  $('list').innerHTML=teams.map(t=>`<li>${esc(t.name)} <span class="t">· ${esc(t.time)}${t.tries>1?' · '+t.tries+' tries':' · first try!'}</span></li>`).join('');
+  $('empty').style.display=teams.length?'none':'block';
+}
+let tries=0,opened=false;
+const chest=$('chest'),fig=$('fig');
+const wrong=["Non recte! The lock won’t budge. Check your letters.","Non recte! Try again, pirates.","Still locked! Look back at your tasks."];
+$('form').addEventListener('submit',e=>{
+  e.preventDefault(); if(opened)return;
+  const v=norm($('pw').value); if(!v){$('pw').focus();return;}
+  tries++;
+  if(H.includes(hash(v))){
+    opened=true; chest.classList.add('open');
+    $('msg').className='msg good'; $('msg').textContent='Optime! The chest is open!';
+    $('rvT').textContent=dec(RV[0]); $('rvP').innerHTML=dec(RV[1]);
+    $('reveal').classList.add('show'); coins();
+    const d=new Date();
+    teams.push({name:$('team').value.trim()||'Team '+(teams.length+1),time:d.toLocaleTimeString([], {hour:'2-digit',minute:'2-digit'}),tries});
+    save(); render();
+  } else {
+    $('msg').className='msg bad'; $('msg').textContent=wrong[(tries-1)%wrong.length];
+    chest.classList.remove('shake'); void chest.getBBox(); chest.classList.add('shake');
+    $('pw').select();
+  }
+});
+$('next').addEventListener('click',()=>{
+  opened=false; tries=0; chest.classList.remove('open','shake');
+  $('reveal').classList.remove('show'); $('rvT').textContent=''; $('rvP').textContent='';
+  $('msg').textContent=''; $('pw').value=''; $('team').value=''; $('team').focus();
+});
+$('clear').addEventListener('click',()=>{
+  if($('clear').dataset.sure){teams=[];save();render();$('clear').textContent='Clear list for a new class';delete $('clear').dataset.sure;}
+  else{$('clear').dataset.sure='1';$('clear').textContent='Tap again to clear the list';setTimeout(()=>{delete $('clear').dataset.sure;$('clear').textContent='Clear list for a new class'},3000);}
+});
+function coins(){
+  if(matchMedia('(prefers-reduced-motion: reduce)').matches)return;
+  const W=fig.clientWidth,Hh=fig.clientHeight;
+  for(let i=0;i<40;i++){
+    const c=document.createElement('div');c.className='coin';fig.appendChild(c);
+    let x=W/2-11,y=Hh*.45,vx=(Math.random()-.5)*12,vy=-6-Math.random()*9,life=0;
+    const step=()=>{life++;vy+=.45;x+=vx;y+=vy;c.style.transform=`translate(${x}px,${y}px)`;c.style.opacity=Math.max(0,1-life/90);
+      if(life<90)requestAnimationFrame(step);else c.remove();};
+    setTimeout(()=>requestAnimationFrame(step),i*25);
+  }
+}
+render();
+}
+</script>
+</body>
+</html>
