@@ -65,9 +65,9 @@ button:disabled,input:disabled{cursor:not-allowed}
 <script>
 {
 const $=id=>document.getElementById(id);
-const NAMES=["The Captain’s Code-Word","The Secret Message","Parrot Talk","Treasure Hunt Word Search","The Treasure Chest Lock","The Pirate Flag","The Shipwreck Crossword"];
-const K=[1645900915,1645900677,1645900706,1645901011,1645901033,1645900813,1645900836];
-const M=["VGhlIG5leHQgdGFzayBpcyBpbiB0aGUgYm90dGxlLg==","RmluZCB0aGUgcGFycm90IGZvciB0aGUgbmV4dCB0YXNrLg==","WW91IG5lZWQgYSBzYW5keSBwbGFjZSB0byBkaWcgZm9yIHRoZSBuZXh0IHRhc2su","RmluZCB0aGUgbG9ja2VkIHRyZWFzdXJlIGNoZXN0IGZvciB5b3VyIG5leHQgdGFzay4=","VGFzayA2IGlzIGJlaGluZCB0aGUgZmxhZy4=","VGhlIHNoaXB3cmVjayBob2xkcyB0aGUgZmluYWwgY2x1ZS4=","WW91IGhhdmUgZm91bmQgYWxsIHNldmVuIGxldHRlcnMhIFdyaXRlIHRoZSBwYXNzd29yZCBvbiB5b3VyIFRyZWFzdXJlIENoZXN0IHNoZWV0LCB0aGVuIHRha2UgaXQgdG8geW91ciB0ZWFjaGVyIHRvIHVubG9jayB0aGUgY2hlc3Qu"];
+const NAMES=["Parrot Talk","The Pirate Flag","The Captain’s Code-Word","The Shipwreck Crossword","The Secret Message","Treasure Hunt Word Search","The Treasure Chest Lock"];
+const K=[1645900896,1645900681,1645900721,1645900999,1645901026,1645900817,1645900843];
+const M=["VGhlIG5leHQgdGFzayBpcyBiZWhpbmQgdGhlIGZsYWcu","TG9vayBmb3IgdGhlIGNhcHRhaW7igJlzIG1hcCBmb3IgdGhlIG5leHQgdGFzay4=","VGhlIHNoaXB3cmVjayBob2xkcyB0aGUgbmV4dCBjbHVlLg==","VGhlIG5leHQgdGFzayBpcyBpbiB0aGUgYm90dGxlLg==","WW91IG5lZWQgYSBzYW5keSBwbGFjZSB0byBkaWcgZm9yIHRoZSBuZXh0IHRhc2su","RmluZCB0aGUgbG9ja2VkIHRyZWFzdXJlIGNoZXN0IGZvciB5b3VyIG5leHQgdGFzay4=","WW91IGhhdmUgZm91bmQgYWxsIHNldmVuIGxldHRlcnMhIFVuanVtYmxlIHRoZW0gb24geW91ciBUcmVhc3VyZSBDaGVzdCBzaGVldCB0byBmaW5kIHRoZSBwYXNzd29yZCwgdGhlbiB0YWtlIGl0IHRvIHlvdXIgdGVhY2hlciB0byB1bmxvY2sgdGhlIGNoZXN0Lg=="];
 const hash=s=>{let x=5381;for(const c of s)x=((x*33)^c.charCodeAt(0))>>>0;return x};
 const wrong=["Non recte! Check your task again.","Not quite, pirates! Try again.","That letter doesn’t open this lock."];
 let found=Array(7).fill(null), tries=Array(7).fill(0);
@@ -87,7 +87,7 @@ function render(){
           ${st==='open'?'<button type="submit">Check</button>':''}
           <p class="fb" id="fb${i}" aria-live="polite">${st==='locked'?'🔒 Solve the earlier tasks first':''}</p>
         </form>
-        <div class="clue">🗺️ ${found[i]?atob(M[i]):''}</div>
+        <div class="clue">🗺️ ${found[i]?new TextDecoder().decode(Uint8Array.from(atob(M[i]),c=>c.charCodeAt(0))):''}</div>
       </div>
     </section>`;}).join('');
   $('trail').querySelectorAll('form').forEach(f=>f.addEventListener('submit',check));
